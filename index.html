@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="무한매수">
+<title>무한매수 일지</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --font:'Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --bg:#ffffff;
+  --bg2:#f7f7f5;
+  --bg3:#f0ede8;
+  --text:#1a1a18;
+  --text2:#6b6b68;
+  --text3:#a0a09c;
+  --border:rgba(0,0,0,0.1);
+  --border2:rgba(0,0,0,0.18);
+  --g:#1d9e75;--g-bg:#e1f5ee;--g-t:#0f6e56;--g-bd:#9fe1cb;
+  --r:#d84040;--r-bg:#fcebeb;--r-t:#a32d2d;--r-bd:#f09595;
+  --b:#1a6ef5;--b-bg:#e6f1fb;--b-t:#185fa5;--b-bd:#85b7eb;
+  --o:#ba7517;--o-bg:#faeeda;--o-t:#854f0b;--o-bd:#fac775;
+  --nav-h:60px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --radius:12px;--radius-sm:8px;--radius-pill:20px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2c;
+  --text:#f0ede8;--text2:#9e9c98;--text3:#6b6a68;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+  --g-bg:#0c3626;--g-t:#5fd4a8;--g-bd:#1d6b4f;
+  --r-bg:#3a1515;--r-t:#f09090;--r-bd:#6b2828;
+  --b-bg:#0c1f40;--b-t:#7db3f0;--b-bd:#1e3d6b;
+  --o-bg:#3a2608;--o-t:#f0b860;--o-bd:#6b4a10;
+}}
+
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px}
+#app{height:100%;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));
+  background:var(--bg);border-bottom:0.5px solid var(--border);
+  flex-shrink:0;gap:8px;
+}
+.logo{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.logo sub{font-size:11px;font-weight:400;color:var(--text2);vertical-align:middle;margin-left:4px}
+.topbar-right{display:flex;align-items:center;gap:6px}
+.sync-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg2);color:var(--text2);border:0.5px solid var(--border);cursor:pointer;font-family:var(--font)}
+.sync-pill.ok{background:var(--g-bg);color:var(--g-t);border-color:var(--g-bd)}
+.sync-pill.err{background:var(--r-bg);color:var(--r-t);border-color:var(--r-bd)}
+.sync-pill.ing{background:var(--o-bg);color:var(--o-t);border-color:var(--o-bd)}
+.icon-btn{width:34px;height:34px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:18px}
+.icon-btn:active{background:var(--bg2)}
+
+/* ── PORTFOLIO TABS ── */
+.port-bar{
+  display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex-shrink:0;
+  background:var(--bg);border-bottom:0.5px solid var(--border);
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.port-bar::-webkit-scrollbar{display:none}
+.pk{display:flex;align-items:center;gap:5px;padding:6px 14px;font-size:13px;border-radius:var(--radius-pill);border:0.5px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--font);font-weight:500;white-space:nowrap;flex-shrink:0}
+.pk.on{background:var(--b-bg);border-color:var(--b-bd);color:var(--b-t)}
+.pk.done{border-color:var(--g-bd);color:var(--g-t)}
+.pk .dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.pk.on .dot{background:var(--b)}
+.pk.done .dot{background:var(--g)}
+.pk-add{padding:6px 12px;font-size:13px;border-radius:var(--radius-pill);border:0.5px dashed var(--border2);background:transparent;cursor:pointer;color:var(--text3);font-family:var(--font);flex-shrink:0}
+
+/* ── SCROLLABLE CONTENT ── */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px)}
+.pg{display:none;padding:16px}.pg.on{display:block}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  height:var(--nav-h);padding-bottom:var(--safe-bottom);
+  background:var(--bg);border-top:0.5px solid var(--border);
+  flex-shrink:0;
+}
+.bnb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;cursor:pointer;color:var(--text3);font-family:var(--font);font-size:10px;padding:0}
+.bnb i{font-size:22px;transition:color .12s}
+.bnb.on{color:var(--b)}
+.bnb.on i{color:var(--b)}
+
+/* ── CARDS ── */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.card-body{padding:14px 16px}
+.card-title{font-size:14px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:6px;color:var(--text)}
+
+/* ── METRICS ── */
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.m-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.mc{background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px}
+.mc-lbl{font-size:11px;color:var(--text2);margin-bottom:3px}
+.mc-val{font-size:18px;font-weight:500;font-family:var(--mono);letter-spacing:-.3px}
+.mc-val.sm{font-size:15px}
+.pos{color:var(--g)}.neg{color:var(--r)}.inf{color:var(--b)}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-bottom:14px}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.prog-lbl{font-weight:500}
+.prog-val{color:var(--text2)}
+.prog-track{height:7px;background:var(--bg3);border-radius:20px;overflow:hidden;position:relative}
+.prog-fill{height:100%;border-radius:20px;transition:width .4s ease}
+.prog-sep{height:10px}
+
+/* ── BANNER ── */
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;border:0.5px solid var(--border)}
+.banner.reach{background:var(--g-bg);border-color:var(--g-bd)}
+.banner.close{background:var(--o-bg);border-color:var(--o-bd)}
+.banner-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner-title{font-size:13px;font-weight:500}
+.banner-sub{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* ── TABLE ── */
+.tbl-outer{border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+th{background:var(--bg2);padding:7px 10px;text-align:right;color:var(--text2);font-weight:500;white-space:nowrap;font-size:11px}
+th:first-child{text-align:left;position:sticky;left:0;background:var(--bg2)}
+td{padding:7px 10px;border-top:0.5px solid var(--border);text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12px}
+td:first-child{text-align:left;font-family:var(--font);font-weight:500;position:sticky;left:0;background:var(--bg)}
+tr:active td{background:var(--bg2)}
+
+/* ── SELL RECORD ── */
+.sell-rec{border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px}
+.sell-rec.sp{background:var(--g-bg);border:0.5px solid var(--g-bd)}
+.sell-rec.sn{background:var(--r-bg);border:0.5px solid var(--r-bd)}
+.sell-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-top:8px}
+.sk{font-size:10px;color:var(--text2)}
+.sv{font-size:13px;font-weight:500;font-family:var(--mono)}
+
+/* ── FORMS ── */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+label{font-size:12px;color:var(--text2);font-weight:500}
+input,select{
+  width:100%;padding:10px 12px;border-radius:var(--radius-sm);
+  border:0.5px solid var(--border2);background:var(--bg);
+  color:var(--text);font-family:var(--font);font-size:14px;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px rgba(26,110,245,.15)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hint{font-size:12px;padding:9px 12px;border-radius:var(--radius-sm);background:var(--b-bg);color:var(--b-t);margin-bottom:12px;display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+.hint.ok{background:var(--g-bg);color:var(--g-t)}
+.hint.warn{background:var(--o-bg);color:var(--o-t)}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.bp,.bg,.bs,.bdgr{border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);border:none;flex:1;min-width:100px}
+.bp{background:var(--b);color:#fff}
+.bp:active{opacity:.85}
+.bg{background:var(--g);color:#fff}
+.bg:active{opacity:.85}
+.bs{background:transparent;color:var(--text2);border:0.5px solid var(--border2)}
+.bs:active{background:var(--bg2)}
+.bdgr{background:transparent;color:var(--r);border:0.5px solid var(--r-bd)}
+.bdgr:active{background:var(--r-bg)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--radius-pill);border:0.5px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);font-family:var(--font)}
+.btn-sm:active{background:var(--bg2)}
+.bdel{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px 8px;border-radius:6px;font-size:14px}
+.bdel:active{color:var(--r);background:var(--r-bg)}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.b-act{background:var(--b-bg);color:var(--b-t)}
+.b-dp{background:var(--g-bg);color:var(--g-t)}
+.b-dn{background:var(--r-bg);color:var(--r-t)}
+.b-pt{background:var(--o-bg);color:var(--o-t)}
+
+/* ── SELL CONFIRM ── */
+.confirm-box{border-radius:var(--radius-sm);padding:12px 14px;margin-top:10px}
+.confirm-box.pos-box{background:var(--g-bg);border:0.5px solid var(--g-bd)}
+.confirm-box.neg-box{background:var(--r-bg);border:0.5px solid var(--r-bd)}
+.cf-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+.cf-lbl{color:var(--text2);font-size:12px}
+.cf-sep{border:none;border-top:0.5px solid var(--border);margin:6px 0}
+
+/* ── HIST ROWS ── */
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--border);gap:8px;cursor:default}
+.hist-item:last-child{border-bottom:none}
+.hist-item:active{background:var(--bg2)}
+.hl{flex:1;min-width:0}
+.hr{text-align:right;flex-shrink:0}
+
+/* ── SECTION LABEL ── */
+.sl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text2)}
+.empty i{font-size:36px;display:block;margin-bottom:12px;opacity:.3}
+.empty p{font-size:14px;margin-bottom:16px}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;
+}
+.login-logo{font-size:32px;font-weight:700;margin-bottom:8px}
+.login-sub{font-size:14px;color:var(--text2);margin-bottom:40px;line-height:1.6}
+.login-box{width:100%;max-width:360px}
+.login-btn{
+  width:100%;padding:14px;border-radius:var(--radius);border:none;
+  background:var(--b);color:#fff;font-size:15px;font-weight:500;
+  cursor:pointer;font-family:var(--font);margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.login-btn:active{opacity:.88}
+.login-btn.google{background:#fff;color:#333;border:0.5px solid var(--border2)}
+.login-btn.google:active{background:var(--bg2)}
+.login-desc{font-size:12px;color:var(--text3);margin-top:16px;line-height:1.6}
+
+/* ── LOADING ── */
+#loading-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center}
+.spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--b);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(min-width:600px){
+  .pg{padding:20px 24px}
+  .m-grid{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(4,1fr)}
+  .content{max-width:720px;margin:0 auto}
+  .topbar,.port-bar,.bottom-nav{max-width:720px;margin-left:auto;margin-right:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen"><div class="spinner"></div></div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none">
+  <div class="login-logo">무한매수 일지</div>
+  <div class="login-sub">매수·매도 기록을 클라우드에 저장하고<br>모바일과 PC에서 실시간 동기화하세요</div>
+  <div class="login-box">
+    <button class="login-btn google" onclick="loginGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      Google로 로그인
+    </button>
+    <button class="login-btn" onclick="loginEmail()">
+      <i class="ti ti-mail"></i> 이메일로 로그인
+    </button>
+    <div class="login-desc">로그인하면 어느 기기에서나<br>같은 데이터를 사용할 수 있습니다</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div class="topbar">
+    <div class="logo">무한매수 일지<sub>4.0</sub></div>
+    <div class="topbar-right">
+      <div class="sync-pill" id="sync-pill" onclick="syncNow()"><i class="ti ti-cloud" style="font-size:13px"></i><span id="sync-txt">연결중</span></div>
+      <button class="icon-btn" onclick="goPg('cfg')" aria-label="설정"><i class="ti ti-settings"></i></button>
+    </div>
+  </div>
+
+  <div class="port-bar" id="port-tabs"></div>
+
+  <div class="content">
+    <div class="pg on" id="pg-home"></div>
+    <div class="pg" id="pg-buy">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title"><i class="ti ti-trending-up"></i> 매수 기록</div>
+          <div class="hint"><i class="ti ti-info-circle"></i><span>아침 체결 기준으로 입력. 같은 일차 재입력 시 덮어씁니다.</span></div>
+          <div class="g2">
+            <div class="fg"><label>포트폴리오</label>
+              <select id="b-port" onchange="onBuyPort()"><option value="">-- 선택 --</option></select>
+            </div>
+            <div class="fg"><label>날짜</label><input type="date" id="b-date"></div>
+          </div>
+          <div id="b-info"></div>
+          <div class="g2">
+            <div class="fg"><label>일차</label><input type="number" id="b-day" min="1" placeholder="1"></div>
+            <div class="fg"><label>매입단가 ($)</label><input type="number" id="b-price" step="0.01" placeholder="49.65"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>매입개수 (주)</label><input type="number" id="b-qty" placeholder="67"></div>
+            <div class="fg"><label>매입금 (원)</label><input type="number" id="b-amount" placeholder="4905593"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>현재가 ($)</label><input type="number" id="b-cur" step="0.01" placeholder="49.65" oninput="bCalc()"></div>
+            <div class="fg"><label>평단가 ($)</label><input type="number" id="b-avg" step="0.01" placeholder="49.77"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>보유잔고 (주)</label><input type="number" id="b-hold" placeholder="67"></div>
+            <div class="fg"><label>총매입금 (원)</label><input type="number" id="b-tin" oninput="bCalc()"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>총평가금 (원)</label><input type="number" id="b-tev" oninput="bCalc()"></div>
+            <div class="fg"><label>수익률 (%)</label><input type="number" id="b-rate" step="0.01" placeholder="자동"></div>
+          </div>
+          <div class="fg"><label>메모</label><input type="text" id="b-memo" placeholder="선택사항"></div>
+          <div id="b-target-hint"></div>
+          <div class="btn-row">
+            <button class="bs" onclick="bCalc()"><i class="ti ti-calculator"></i> 자동계산</button>
+            <button class="bp" onclick="saveBuy()"><i class="ti ti-check"></i> 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg" id="pg-sell">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title"><i class="ti ti-coin"></i> 매도 / 수익 확정</div>
+          <div class="g2">
+            <div class="fg"><label>포트폴리오</label>
+              <select id="s-port" onchange="onSellPort()"><option value="">-- 선택 --</option></select>
+            </div>
+            <div class="fg"><label>매도일</label><input type="date" id="s-date"></div>
+          </div>
+          <div id="s-info"></div>
+          <div id="s-gauge"></div>
+          <div class="g2">
+            <div class="fg"><label>매도단가 ($)</label><input type="number" id="s-price" step="0.01" placeholder="52.00" oninput="sCalc()"></div>
+            <div class="fg"><label>매도수량 (주)</label><input type="number" id="s-qty" placeholder="전량" oninput="sCalc()"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>환율 (원/$)</label><input type="number" id="s-fx" value="1400" oninput="sCalc()"></div>
+            <div class="fg"><label>매도금 (원)</label><input type="number" id="s-amount" readonly></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>확정손익 (원)</label><input type="number" id="s-pnl" readonly></div>
+            <div class="fg"><label>확정수익률 (%)</label><input type="number" id="s-rp" readonly></div>
+          </div>
+          <div class="fg"><label>메모</label><input type="text" id="s-memo" placeholder="예: 목표 +5% 달성"></div>
+          <div id="s-preview"></div>
+          <div class="btn-row">
+            <button class="bs" onclick="sCalc()"><i class="ti ti-calculator"></i> 계산</button>
+            <button class="bg" onclick="saveSell()"><i class="ti ti-check"></i> 수익 확정</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg" id="pg-hist">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <select id="hf-port" onchange="renderHist()" style="font-size:13px;flex:1"></select>
+        <select id="hf-type" onchange="renderHist()" style="font-size:13px;flex:1">
+          <option value="">전체</option><option value="buy">매수만</option><option value="sell">매도만</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="hist-list"></div>
+      </div>
+    </div>
+
+    <div class="pg" id="pg-cfg">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title"><i class="ti ti-briefcase"></i> 포트폴리오 추가</div>
+          <div class="hint"><i class="ti ti-info-circle"></i><span>계좌 + 종목 조합. 예) A계좌/SOXL, B계좌/TQQQ</span></div>
+          <div class="g2">
+            <div class="fg"><label>계좌명</label><input type="text" id="c-acc" placeholder="A계좌"></div>
+            <div class="fg"><label>종목</label><input type="text" id="c-tick" placeholder="SOXL" style="text-transform:uppercase"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label>원금 (원)</label><input type="number" id="c-prin" placeholder="300000000"></div>
+            <div class="fg"><label>분할횟수</label>
+              <select id="c-splits">
+                <option value="20">20회</option>
+                <option value="30" selected>30회</option>
+                <option value="40">40회</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg"><label>목표수익률 (%)</label><input type="number" id="c-tgt" value="5" step="0.1"></div>
+          <div class="btn-row"><button class="bp" onclick="addPort()"><i class="ti ti-plus"></i> 추가</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title">포트폴리오 목록</div>
+          <div id="port-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title">계정</div>
+          <div id="user-info" style="font-size:13px;color:var(--text2);margin-bottom:12px"></div>
+          <button class="bdgr" onclick="logout()"><i class="ti ti-logout"></i> 로그아웃</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title" style="color:var(--r)"><i class="ti ti-alert-triangle"></i> 데이터 초기화</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px">모든 기록이 삭제됩니다.</p>
+          <button class="bdgr" onclick="resetAll()">전체 초기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bnb on" id="nb-home" onclick="goPg('home')"><i class="ti ti-home"></i>현황</button>
+    <button class="bnb" id="nb-buy" onclick="goPg('buy')"><i class="ti ti-trending-up"></i>매수</button>
+    <button class="bnb" id="nb-sell" onclick="goPg('sell')"><i class="ti ti-coin"></i>매도</button>
+    <button class="bnb" id="nb-hist" onclick="goPg('hist')"><i class="ti ti-list"></i>기록</button>
+  </nav>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ★ 여기에 Firebase 설정을 넣으세요 (firebase-config.js 참고)
+const firebaseConfig = window.FIREBASE_CONFIG || {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let unsub = null;
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, async (user) => {
+  document.getElementById('loading-screen').style.display = 'none';
+  if (user) {
+    currentUser = user;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('user-info').textContent = user.email || user.displayName || '로그인됨';
+    subscribeData();
+  } else {
+    currentUser = null;
+    if (unsub) { unsub(); unsub = null; }
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+});
+
+// ── REALTIME SYNC ──
+function subscribeData() {
+  if (unsub) unsub();
+  const ref = doc(db, 'users', currentUser.uid, 'data', 'main');
+  setSP('ing', '연결중...');
+  unsub = onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      window.D = snap.data();
+      setSP('ok', '실시간 동기화');
+    } else {
+      window.D = { ports: {} };
+      setSP('ok', '새 데이터');
+    }
+    renderAll();
+  }, (err) => {
+    setSP('err', '오프라인');
+  });
+}
+
+window.saveToCloud = async (data) => {
+  if (!currentUser) return;
+  setSP('ing', '저장중...');
+  try {
+    const ref = doc(db, 'users', currentUser.uid, 'data', 'main');
+    await setDoc(ref, data, { merge: true });
+    setSP('ok', '저장됨 ' + new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
+  } catch(e) {
+    setSP('err', '저장 실패');
+    console.error(e);
+  }
+};
+
+window.syncNow = () => {
+  if (currentUser) subscribeData();
+};
+
+// ── AUTH ACTIONS ──
+window.loginGoogle = async () => {
+  try { await signInWithPopup(auth, googleProvider); }
+  catch(e) { alert('로그인 실패: ' + e.message); }
+};
+
+window.loginEmail = async () => {
+  const email = prompt('이메일 주소:');
+  if (!email) return;
+  const pw = prompt('비밀번호 (6자 이상):');
+  if (!pw) return;
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+  } catch(e) {
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential') {
+      if (confirm('계정이 없습니다. 새로 만드시겠습니까?')) {
+        try { await createUserWithEmailAndPassword(auth, email, pw); }
+        catch(e2) { alert('가입 실패: ' + e2.message); }
+      }
+    } else { alert('로그인 실패: ' + e.message); }
+  }
+};
+
+window.logout = async () => {
+  if (confirm('로그아웃하시겠습니까?')) {
+    await signOut(auth);
+  }
+};
+</script>
+
+<script>
+// ── DATA & STATE ──
+window.D = { ports: {} };
+let AP = null;
+
+const fmt = n => (n==null||isNaN(+n)) ? '-' : Math.round(+n).toLocaleString('ko-KR');
+const fmtR = r => (r==null||isNaN(+r)) ? '-' : ((+r>=0?'+':'')+(+r).toFixed(2)+'%');
+const fmtD = n => n ? '$'+(+n).toFixed(2) : '-';
+const uid = () => Date.now()+'_'+Math.random().toString(36).slice(2,5);
+const today = () => new Date().toISOString().split('T')[0];
+const portLbl = p => `${p.account}/${p.ticker}`;
+
+function setSP(type, txt) {
+  const p = document.getElementById('sync-pill');
+  const t = document.getElementById('sync-txt');
+  p.className = 'sync-pill ' + type;
+  t.textContent = txt;
+}
+
+function getSum(p) {
+  if (!p||!p.buys||!p.buys.length) return null;
+  const last = p.buys[p.buys.length-1];
+  const totB = p.buys.reduce((s,b)=>s+(b.qty||0),0);
+  const totS = (p.sells||[]).reduce((s,sl)=>s+(sl.qty||0),0);
+  const confPnl = (p.sells||[]).reduce((s,sl)=>s+(sl.pnl||0),0);
+  return { last, totB, totS, rem: totB-totS, confPnl, done: (totB-totS)<=0&&(p.sells||[]).length>0, curRate: last.rate||0 };
+}
+
+// ── NAV ──
+function goPg(id) {
+  ['home','buy','sell','hist','cfg'].forEach(pg => {
+    const el = document.getElementById('pg-'+pg);
+    const nb = document.getElementById('nb-'+pg);
+    if (el) el.classList.toggle('on', pg===id);
+    if (nb) nb.classList.toggle('on', pg===id);
+  });
+  if (id==='home') renderHome();
+  else if (id==='buy') initBuyForm();
+  else if (id==='sell') initSellForm();
+  else if (id==='hist') renderHist();
+  else if (id==='cfg') renderCfg();
+}
+
+function renderAll() {
+  const keys = Object.keys(D.ports||{});
+  if (!AP || !D.ports[AP]) AP = keys[0]||null;
+  renderHome();
+}
+
+// ── HOME ──
+function renderHome() {
+  const keys = Object.keys(D.ports||{});
+  const tabs = document.getElementById('port-tabs');
+  const body = document.getElementById('pg-home');
+
+  if (!keys.length) {
+    tabs.innerHTML = `<button class="pk-add" onclick="goPg('cfg')"><i class="ti ti-plus"></i> 포트폴리오 추가</button>`;
+    body.innerHTML = `<div class="empty"><i class="ti ti-briefcase"></i><p>포트폴리오가 없습니다</p><button class="bp" onclick="goPg('cfg')" style="flex:none;padding:10px 24px">시작하기</button></div>`;
+    return;
+  }
+  if (!AP || !D.ports[AP]) AP = keys[0];
+  tabs.innerHTML = keys.map(k => {
+    const p = D.ports[k]; const s = getSum(p);
+    return `<button class="pk ${AP===k?'on':''} ${s&&s.done?'done':''}" onclick="selPort('${k}')"><span class="dot"></span>${p.ticker} <span style="font-size:10px;opacity:.65">${p.account}</span></button>`;
+  }).join('') + `<button class="pk-add" onclick="goPg('cfg')"><i class="ti ti-plus"></i></button>`;
+
+  renderPortBody(body);
+}
+
+function selPort(k) { AP=k; renderHome(); }
+
+function renderPortBody(body) {
+  const p = D.ports[AP]; if (!p) { body.innerHTML=''; return; }
+  const s = getSum(p);
+  if (!s) {
+    body.innerHTML = `<div class="empty"><i class="ti ti-pencil"></i><p>${portLbl(p)}<br>첫 매수를 기록하세요</p><button class="bp" onclick="goPg('buy')" style="flex:none;padding:10px 24px">매수 기록 시작</button></div>`;
+    return;
+  }
+  const last = s.last;
+  const pnl = last.pnl||0;
+  const rate = s.curRate;
+  const toTgt = p.target - rate;
+  const dayPct = Math.min(100, Math.round(last.day/p.splits*100));
+  const ratePct = Math.min(100, Math.max(0, (rate/p.target)*100));
+  const rc = toTgt<=0?'var(--g)':toTgt<=1?'var(--o)':'var(--b)';
+  const statusBadge = s.done
+    ? (pnl>=0?'<span class="badge b-dp">완료</span>':'<span class="badge b-dn">완료</span>')
+    : s.totS>0 ? '<span class="badge b-pt">부분매도</span>' : '<span class="badge b-act">진행중</span>';
+
+  const rows = p.buys.map(b => `<tr>
+    <td>${b.day}일 <span style="font-size:10px;color:var(--text2)">${(b.date||'').slice(5)}</span></td>
+    <td>${fmtD(b.price)}</td><td>${b.qty||'-'}</td>
+    <td>${fmtD(b.curPrice)}/${fmtD(b.avgPrice)}</td>
+    <td>${b.holdings||'-'}</td>
+    <td>₩${fmt(b.totalIn)}</td>
+    <td class="${(b.pnl||0)>=0?'pos':'neg'}">₩${fmt(b.pnl)}</td>
+    <td class="${(b.rate||0)>=0?'pos':'neg'}">${fmtR(b.rate)}</td>
+    <td><button class="bdel" onclick="delBuy('${AP}','${b.id}')"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+
+  const sellHtml = (p.sells||[]).map(sl => `
+    <div class="sell-rec ${sl.pnl>=0?'sp':'sn'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px">
+        <span style="font-weight:500">${sl.pnl>=0?'✅':'❌'} ${sl.date||''}</span>
+        <button class="bdel" onclick="delSell('${AP}','${sl.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+      <div class="sell-kv">
+        <div><div class="sk">매도단가</div><div class="sv">${fmtD(sl.price)}</div></div>
+        <div><div class="sk">수량</div><div class="sv">${sl.qty}주</div></div>
+        <div><div class="sk">확정손익</div><div class="sv ${sl.pnl>=0?'pos':'neg'}">₩${fmt(sl.pnl)}</div></div>
+        <div><div class="sk">수익률</div><div class="sv ${sl.pnl>=0?'pos':'neg'}">${fmtR(sl.rate)}</div></div>
+      </div>
+      ${sl.memo?`<div style="font-size:11px;color:var(--text2);margin-top:6px">${sl.memo}</div>`:''}
+    </div>`).join('');
+
+  body.innerHTML = `
+    <div class="banner ${toTgt<=0?'reach':toTgt<=1?'close':''}">
+      <div class="banner-head">
+        <div>
+          <div class="banner-title">${toTgt<=0?'🎯 목표 달성! 매도하세요':toTgt<=1?'🔥 목표까지 +'+toTgt.toFixed(2)+'%':'📈 현재 '+fmtR(rate)}</div>
+          <div class="banner-sub">${portLbl(p)} · ${p.splits}회 분할 · 목표 ${fmtR(p.target)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${statusBadge}
+          ${toTgt<=0&&!s.done?`<button class="bg" style="padding:8px 12px;font-size:12px;border-radius:var(--radius-sm);font-weight:500;cursor:pointer" onclick="goPg('sell')">매도</button>`:''}
+        </div>
+      </div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-row"><span class="prog-lbl">목표 수익률</span><span class="prog-val">${fmtR(rate)} / ${fmtR(p.target)}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${ratePct}%;background:${rc}"></div><div style="position:absolute;right:0;top:-2px;height:11px;width:2px;background:var(--g);border-radius:1px"></div></div>
+      <div class="prog-sep"></div>
+      <div class="prog-row"><span class="prog-lbl">일차 진행도</span><span class="prog-val">${last.day}일차 / ${p.splits}회</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${dayPct}%;background:${s.done?'var(--g)':'var(--b)'}"></div></div>
+    </div>
+
+    <div class="m-grid">
+      <div class="mc"><div class="mc-lbl">총 매입금</div><div class="mc-val sm">₩${fmt(last.totalIn)}</div></div>
+      <div class="mc"><div class="mc-lbl">총 평가금</div><div class="mc-val sm">₩${fmt(last.totalEval)}</div></div>
+      <div class="mc"><div class="mc-lbl">평가손익</div><div class="mc-val sm ${pnl>=0?'pos':'neg'}">₩${fmt(pnl)}</div></div>
+      <div class="mc"><div class="mc-lbl">수익률</div><div class="mc-val ${rate>=0?'pos':'neg'}">${fmtR(rate)}</div></div>
+      <div class="mc"><div class="mc-lbl">보유잔고</div><div class="mc-val inf">${last.holdings||'-'}주</div></div>
+      <div class="mc"><div class="mc-lbl">평단가</div><div class="mc-val sm">${fmtD(last.avgPrice)}</div></div>
+      <div class="mc"><div class="mc-lbl">원금</div><div class="mc-val sm">₩${fmt(p.principal)}</div></div>
+      <div class="mc"><div class="mc-lbl">확정수익</div><div class="mc-val sm ${s.confPnl>=0?'pos':'neg'}">₩${fmt(s.confPnl)}</div></div>
+    </div>
+
+    <div class="sl">매수 일지</div>
+    <div class="tbl-outer">
+      <table>
+        <thead><tr>
+          <th style="text-align:left">일차</th><th>단가</th><th>개수</th>
+          <th>현재/평단</th><th>보유</th><th>총매입금</th><th>손익</th><th>수익률</th><th></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${(p.sells||[]).length ? `<div class="sl">매도 기록</div>${sellHtml}` : ''}
+    <div style="text-align:right;margin-top:4px">
+      <button class="btn-sm" onclick="goPg('buy')"><i class="ti ti-plus"></i> 매수 추가</button>
+    </div>`;
+}
+
+function delBuy(k,id) {
+  if (!confirm('삭제할까요?')) return;
+  D.ports[k].buys = D.ports[k].buys.filter(b=>b.id!==id);
+  window.saveToCloud(D); renderPortBody(document.getElementById('pg-home'));
+}
+function delSell(k,id) {
+  if (!confirm('삭제할까요?')) return;
+  D.ports[k].sells = (D.ports[k].sells||[]).filter(s=>s.id!==id);
+  window.saveToCloud(D); renderPortBody(document.getElementById('pg-home'));
+}
+
+// ── BUY FORM ──
+function initBuyForm() {
+  const sel = document.getElementById('b-port');
+  sel.innerHTML = '<option value="">-- 선택 --</option>' + Object.keys(D.ports||{}).map(k=>`<option value="${k}" ${AP===k?'selected':''}>${portLbl(D.ports[k])}</option>`).join('');
+  document.getElementById('b-date').value = today();
+  onBuyPort();
+}
+function onBuyPort() {
+  const k = document.getElementById('b-port').value;
+  const el = document.getElementById('b-info');
+  const th = document.getElementById('b-target-hint');
+  if (!k) { el.innerHTML=''; th.innerHTML=''; return; }
+  const p = D.ports[k]; const s = getSum(p);
+  if (s) {
+    const l=s.last; const toT=(p.target-s.curRate);
+    el.innerHTML=`<div class="hint"><i class="ti ti-info-circle"></i><span>마지막 ${l.day}일차 · ${fmtD(l.avgPrice)} · ${fmtR(s.curRate)} → 다음: <strong>${l.day+1}일차</strong></span></div>`;
+    document.getElementById('b-day').value=l.day+1;
+    th.innerHTML=toT<=0
+      ?`<div class="hint ok"><i class="ti ti-target"></i><span>목표 달성! 매도 탭에서 확정하세요</span></div>`
+      :`<div class="hint warn"><i class="ti ti-chart-bar"></i><span>목표까지 +${toT.toFixed(2)}% 남음</span></div>`;
+  } else {
+    el.innerHTML=`<div class="hint"><i class="ti ti-info-circle"></i><span>${p.splits}회 분할 · 원금 ₩${fmt(p.principal)} · 목표 ${fmtR(p.target)}</span></div>`;
+    document.getElementById('b-day').value=1; th.innerHTML='';
+  }
+}
+function bCalc() {
+  const tin=+document.getElementById('b-tin').value||0;
+  const tev=+document.getElementById('b-tev').value||0;
+  if (tin&&tev) {
+    const pnl=tev-tin;
+    document.getElementById('b-rate').value=((pnl/tin)*100).toFixed(2);
+  }
+}
+function saveBuy() {
+  const k=document.getElementById('b-port').value;
+  const day=+document.getElementById('b-day').value;
+  if (!k) { alert('포트폴리오를 선택하세요.'); return; }
+  if (!day) { alert('일차를 입력하세요.'); return; }
+  const tin=+document.getElementById('b-tin').value||null;
+  const tev=+document.getElementById('b-tev').value||null;
+  const pnl=(tin&&tev)?tev-tin:null;
+  const rec={
+    id:uid(),day,date:document.getElementById('b-date').value,
+    price:+document.getElementById('b-price').value||null,
+    qty:+document.getElementById('b-qty').value||null,
+    amount:+document.getElementById('b-amount').value||null,
+    curPrice:+document.getElementById('b-cur').value||null,
+    avgPrice:+document.getElementById('b-avg').value||null,
+    holdings:+document.getElementById('b-hold').value||null,
+    totalIn:tin, totalEval:tev, pnl:pnl?Math.round(pnl):null,
+    rate:+document.getElementById('b-rate').value||null,
+    memo:document.getElementById('b-memo').value||''
+  };
+  if (!D.ports[k].buys) D.ports[k].buys=[];
+  D.ports[k].buys = D.ports[k].buys.filter(b=>b.day!==day);
+  D.ports[k].buys.push(rec);
+  D.ports[k].buys.sort((a,b)=>a.day-b.day);
+  AP=k; window.saveToCloud(D);
+  alert(`✅ ${day}일차 저장 완료!`);
+  ['b-price','b-qty','b-amount','b-cur','b-avg','b-hold','b-tin','b-tev','b-rate','b-memo'].forEach(id=>document.getElementById(id).value='');
+  goPg('home');
+}
+
+// ── SELL FORM ──
+function initSellForm() {
+  const keys = Object.keys(D.ports||{}).filter(k=>D.ports[k].buys&&D.ports[k].buys.length>0);
+  const sel = document.getElementById('s-port');
+  sel.innerHTML = '<option value="">-- 선택 --</option>' + keys.map(k=>{const p=D.ports[k];const s=getSum(p);return `<option value="${k}" ${AP===k?'selected':''}>${portLbl(p)} (${s?s.rem:'?'}주)</option>`;}).join('');
+  document.getElementById('s-date').value = today();
+  onSellPort();
+}
+function onSellPort() {
+  const k=document.getElementById('s-port').value;
+  const si=document.getElementById('s-info'); const sg=document.getElementById('s-gauge');
+  if (!k) { si.innerHTML=''; sg.innerHTML=''; return; }
+  const p=D.ports[k]; const s=getSum(p);
+  if (!s) { si.innerHTML='<div class="hint warn">매수 기록이 없습니다.</div>'; sg.innerHTML=''; return; }
+  const l=s.last;
+  document.getElementById('s-qty').value=s.rem;
+  si.innerHTML=`<div class="hint"><i class="ti ti-info-circle"></i><span>보유 ${s.rem}주 · 현재 ${fmtR(s.curRate)} · 목표 ${fmtR(p.target)}</span></div>`;
+  const toT=p.target-s.curRate;
+  const pct=Math.min(100,Math.max(0,s.curRate/p.target*100));
+  const gc=toT<=0?'var(--g)':toT<=1?'var(--o)':'var(--b)';
+  sg.innerHTML=`<div style="background:${toT<=0?'var(--g-bg)':toT<=1?'var(--o-bg)':'var(--bg2)'};border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+      <span style="font-weight:500;color:${gc}">${toT<=0?'🎯 목표 달성!':'+'+toT.toFixed(2)+'% 남음'}</span>
+      <span style="color:var(--text2)">${fmtR(s.curRate)} / ${fmtR(p.target)}</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${gc}"></div></div>
+  </div>`;
+  sCalc();
+}
+function sCalc() {
+  const k=document.getElementById('s-port').value; if (!k) return;
+  const p=D.ports[k]; const s=getSum(p); if (!s) return;
+  const l=s.last;
+  const price=+document.getElementById('s-price').value||0;
+  const qty=+document.getElementById('s-qty').value||0;
+  const fx=+document.getElementById('s-fx').value||1400;
+  if (!price||!qty||!l.totalIn||!l.holdings) { document.getElementById('s-preview').innerHTML=''; return; }
+  const amount=Math.round(price*qty*fx);
+  const avgKrw=l.totalIn/l.holdings;
+  const cost=Math.round(avgKrw*qty);
+  const pnl=amount-cost;
+  const rate=(pnl/cost)*100;
+  document.getElementById('s-amount').value=amount;
+  document.getElementById('s-pnl').value=Math.round(pnl);
+  document.getElementById('s-rp').value=rate.toFixed(2);
+  document.getElementById('s-preview').innerHTML=`
+    <div class="confirm-box ${pnl>=0?'pos-box':'neg-box'}">
+      <div class="cf-row"><span class="cf-lbl">매도금액</span><span style="font-weight:500">₩${fmt(amount)}</span></div>
+      <div class="cf-row"><span class="cf-lbl">원가 (${qty}주)</span><span style="font-weight:500">₩${fmt(cost)}</span></div>
+      <hr class="cf-sep">
+      <div class="cf-row"><span style="font-weight:500">확정 손익</span><span style="font-size:16px;font-weight:500;color:${pnl>=0?'var(--g)':'var(--r)'}">₩${fmt(pnl)} (${fmtR(rate)})</span></div>
+    </div>`;
+}
+function saveSell() {
+  const k=document.getElementById('s-port').value;
+  if (!k) { alert('포트폴리오를 선택하세요.'); return; }
+  const price=+document.getElementById('s-price').value;
+  const qty=+document.getElementById('s-qty').value;
+  if (!price||!qty) { alert('단가와 수량을 입력하세요.'); return; }
+  const sl={
+    id:uid(), date:document.getElementById('s-date').value, price, qty,
+    amount:+document.getElementById('s-amount').value||null,
+    pnl:+document.getElementById('s-pnl').value||null,
+    rate:+document.getElementById('s-rp').value||null,
+    memo:document.getElementById('s-memo').value||''
+  };
+  if (!D.ports[k].sells) D.ports[k].sells=[];
+  D.ports[k].sells.push(sl);
+  AP=k; window.saveToCloud(D);
+  alert(`✅ 확정!\n₩${fmt(sl.pnl)}  ${fmtR(sl.rate)}`);
+  ['s-price','s-qty','s-amount','s-pnl','s-rp','s-memo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('s-preview').innerHTML='';
+  goPg('home');
+}
+
+// ── HISTORY ──
+function renderHist() {
+  const pf=document.getElementById('hf-port').value;
+  const tf=document.getElementById('hf-type').value;
+  const psel=document.getElementById('hf-port');
+  const keys=Object.keys(D.ports||{});
+  psel.innerHTML='<option value="">전체</option>'+keys.map(k=>`<option value="${k}" ${pf===k?'selected':''}>${portLbl(D.ports[k])}</option>`).join('');
+  if(pf) psel.value=pf;
+  let items=[];
+  keys.forEach(k=>{
+    if(pf&&k!==pf) return;
+    const p=D.ports[k];
+    if(tf!=='sell') (p.buys||[]).forEach(b=>items.push({...b,pk:k,pl:portLbl(p),type:'buy'}));
+    if(tf!=='buy') (p.sells||[]).forEach(sl=>items.push({...sl,pk:k,pl:portLbl(p),type:'sell'}));
+  });
+  items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(String(b.id)<String(a.id)?1:-1));
+  const el=document.getElementById('hist-list');
+  if (!items.length) { el.innerHTML='<div class="empty"><i class="ti ti-list"></i><p>기록이 없습니다</p></div>'; return; }
+  el.innerHTML=items.map(it=>{
+    if (it.type==='buy') return `<div class="hist-item">
+      <div class="hl">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+          <span class="badge b-act">매수</span>
+          <span style="font-weight:500;font-size:13px">${it.pl}</span>
+          <span style="font-size:11px;color:var(--text2)">${it.day}일차</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${it.date||''}${it.memo?' · '+it.memo:''}</div>
+      </div>
+      <div class="hr">
+        <div style="font-size:12px">${fmtD(it.price)} × ${it.qty||'-'}주</div>
+        <div class="${(it.rate||0)>=0?'pos':'neg'}" style="font-weight:500">${fmtR(it.rate)}</div>
+      </div>
+    </div>`;
+    return `<div class="hist-item" style="background:${(it.pnl||0)>=0?'rgba(29,158,117,.05)':'rgba(216,64,64,.05)'}">
+      <div class="hl">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+          <span class="badge ${(it.pnl||0)>=0?'b-dp':'b-dn'}">매도</span>
+          <span style="font-weight:500;font-size:13px">${it.pl}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2)">${it.date||''}${it.memo?' · '+it.memo:''}</div>
+      </div>
+      <div class="hr">
+        <div style="font-size:12px">${fmtD(it.price)} × ${it.qty}주</div>
+        <div class="${(it.pnl||0)>=0?'pos':'neg'}" style="font-weight:500">${fmtR(it.rate)}</div>
+        <div class="${(it.pnl||0)>=0?'pos':'neg'}" style="font-size:11px">₩${fmt(it.pnl)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── SETTINGS ──
+function addPort() {
+  const acc=document.getElementById('c-acc').value.trim();
+  const tick=document.getElementById('c-tick').value.trim().toUpperCase();
+  const prin=+document.getElementById('c-prin').value||0;
+  const splits=+document.getElementById('c-splits').value||30;
+  const tgt=+document.getElementById('c-tgt').value||5;
+  if (!acc||!tick) { alert('계좌명과 종목을 입력하세요.'); return; }
+  const key=acc+'::'+tick;
+  if (D.ports[key]) { alert('이미 있는 포트폴리오입니다.'); return; }
+  D.ports[key]={id:key,account:acc,ticker:tick,principal:prin,splits,target:tgt,buys:[],sells:[]};
+  AP=key; window.saveToCloud(D); renderCfg(); renderHome(); goPg('home');
+  ['c-acc','c-tick','c-prin'].forEach(i=>document.getElementById(i).value='');
+}
+function delPort(k) {
+  if (!confirm(`"${k}" 포트폴리오를 삭제할까요?`)) return;
+  delete D.ports[k];
+  if (AP===k) AP=Object.keys(D.ports)[0]||null;
+  window.saveToCloud(D); renderCfg(); renderHome();
+}
+function renderCfg() {
+  const keys=Object.keys(D.ports||{});
+  const el=document.getElementById('port-list');
+  if (!keys.length) { el.innerHTML='<div style="font-size:13px;color:var(--text2)">없음</div>'; return; }
+  el.innerHTML=keys.map(k=>{
+    const p=D.ports[k]; const s=getSum(p);
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--border)">
+      <div>
+        <div style="font-weight:500">${p.ticker} <span style="font-weight:400;color:var(--text2);font-size:12px">${p.account}</span></div>
+        <div style="font-size:11px;color:var(--text2)">₩${fmt(p.principal)} · ${p.splits}회 · 목표 ${fmtR(p.target)}${s?' · '+s.last.day+'일차':''}</div>
+      </div>
+      <button class="bdgr" style="flex:none;font-size:11px;padding:4px 10px" onclick="delPort('${k}')">삭제</button>
+    </div>`;
+  }).join('');
+}
+function resetAll() {
+  if (!confirm('모든 데이터를 삭제할까요?')) return;
+  D={ports:{}};
+  window.saveToCloud(D); renderAll();
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
